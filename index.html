@@ -16,15 +16,15 @@
 <body>
 <div id="glow" aria-hidden="true"></div>
 <a class="skip" href="#stories">Skip to stories</a>
-<header class="bar"><h1><a href="#top">Moulik Mathur</a></h1><nav aria-label="Site"><a href="archive.html">Articles</a><a href="#video">Video</a><a href="#work">Work</a><a href="#contact">Contact</a></nav></header>
+<header class="bar"><h1><a href="#top">Moulik Mathur</a></h1><nav aria-label="Site"><a href="archive.html">Articles</a><a href="#video">Video</a><a href="#contact">Contact</a></nav></header>
 
 <main id="top">
 <nav class="logos open" aria-label="Articles by outlet" data-lit data-g="o-ign">
-  <a href="archive.html?outlet=ign" data-g="o-ign"><img src="logos/ign.svg" alt="IGN India" style="--h:2.1"></a>
-  <a href="archive.html?outlet=destructoid" data-g="o-dt"><img src="logos/destructoid.png" alt="Destructoid" style="--h:0.72"></a>
-  <a href="archive.html?outlet=itg" data-g="nfs"><img src="logos/itg.png" alt="India Today Gaming" style="--h:2.15"></a>
-  <a href="archive.html?outlet=sheffield-wire" data-g="o-sw"><img src="logos/sheffieldwire.png" alt="Sheffield Wire" style="--h:1.05"></a>
-  <a href="archive.html?outlet=htg" data-g="o-htg"><img src="logos/htg.svg" alt="How-To Geek" style="--h:1.25"></a>
+  <a href="archive.html?outlet=ign" data-g="o-ign"><span class="mark"><img src="logos/ign.svg" alt="IGN India" style="--h:2.1"></span><span class="role">Staff writer<i>, </i><br>2023 to 2024</span></a>
+  <a href="archive.html?outlet=destructoid" data-g="o-dt"><span class="mark"><img src="logos/destructoid.png" alt="Destructoid" style="--h:0.72"></span><span class="role">Staff writer<i>, </i><br>2024</span></a>
+  <a href="archive.html?outlet=itg" data-g="nfs"><span class="mark"><img src="logos/itg.png" alt="India Today Gaming" style="--h:2.15"></span><span class="role">Sub-editor<i>, </i><br>2022 to 2023</span></a>
+  <a href="archive.html?outlet=sheffield-wire" data-g="o-sw"><span class="mark"><img src="logos/sheffieldwire.png" alt="Sheffield Wire" style="--h:1.05"></span><span class="role">Reporter<i>, </i><br>2024 to 2025</span></a>
+  <a href="archive.html?outlet=htg" data-g="o-htg"><span class="mark"><img src="logos/htg.svg" alt="How-To Geek" style="--h:1.25"></span><span class="role">Freelance writer<i>, </i><br>2026</span></a>
 </nav>
 
 <section class="sec first" id="stories" aria-label="Stories">
@@ -104,18 +104,6 @@
   </ul>
 </section>
 
-<section class="sec jobs" id="work" data-lit data-g="hellblade">
-  <h2>Work</h2>
-  <ol>
-    <li><a href="https://www.howtogeek.com/author/moulik-mathur/" data-g="legion"><b>How-To Geek</b><i>Freelance writer</i><time>2026</time></a></li>
-    <li><a href="https://www.mirror.co.uk/news/uk-news/premature-baby-hands-size-fingertips-35172580" data-g="charity"><b>The Mirror</b><i>Story from a placement at news agency SWNS</i><time>2025</time></a></li>
-    <li><a href="https://sheffieldwire.co.uk/index.php/author/joq24mm/" data-g="townhall"><b>Sheffield Wire</b><i>Reporter, MA newsroom</i><time>2024 to 2025</time></a></li>
-    <li><a href="https://www.destructoid.com/author/moulik-mathur/" data-g="hellblade"><b>Destructoid</b><i>Staff writer</i><time>2024</time></a></li>
-    <li><a href="https://in.ign.com/u/moulik-mathur" data-g="cyberpunk"><b>IGN India</b><i>Staff writer</i><time>2023 to 2024</time></a></li>
-    <li><a href="https://www.indiatodaygaming.com/author/moulik-mathur" data-g="nfs"><b>India Today Gaming</b><i>Sub-editor. Monthly views up from 2,600 to 100,000 in seven months</i><time>2022 to 2023</time></a></li>
-    <li><div><b>Newzera</b><i>News curator</i><time>2021 to 2022</time></div></li>
-  </ol>
-</section>
 </main>
 
 <footer>
@@ -125,7 +113,8 @@
       <a class="mail" href="mailto:moulikmathur@gmail.com">moulikmathur@gmail.com</a><br>
       <a class="tel" href="tel:+447917973873">+44 7917 973873</a>
       <dl class="facts">
-        <div><dt>Based in</dt><dd>London. Graduate visa, no sponsorship needed</dd></div>
+        <div><dt>Based in</dt><dd>London</dd></div>
+        <div><dt>Also</dt><dd>The Mirror, on placement at SWNS, 2025<br>News curator at Newzera, 2021 to 2022</dd></div>
         <div><dt>Languages</dt><dd>English, Hindi, basic Spanish</dd></div>
         <div><dt>Education</dt><dd>MA Journalism, University of Sheffield<br>PG Diploma in English Journalism, IIMC<br>BA English and Spanish, University of Delhi</dd></div>
         <div><dt>Tools</dt><dd>WordPress, Google Analytics, Google Trends, Premiere Pro, Photoshop, InDesign, Canva</dd></div>
@@ -143,7 +132,7 @@
 {
   outlets(document.querySelector('.open'));
   drift(document.querySelectorAll('[data-lit]'));
-  document.querySelectorAll('.jobs a,.tile').forEach(a => a.addEventListener('pointerenter', () => glow(a.dataset.g)));
+  document.querySelectorAll('.tile').forEach(a => a.addEventListener('pointerenter', () => glow(a.dataset.g)));
   const player = document.getElementById('play');
   player.addEventListener('close', () => player.querySelector('iframe')?.remove());
   player.addEventListener('click', () => player.close());
