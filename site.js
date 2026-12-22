@@ -1,185 +1,141 @@
-const OUTLET = {'Shorthand (MA)': 'University of Sheffield', 'Mirror': 'The Mirror'};
-const ORDER = ['IGN India', 'Destructoid', 'India Today Gaming', 'Sheffield Wire', 'Shorthand (MA)', 'Mirror'];
-const VAR = {'IGN India': '--ign', 'Destructoid': '--des', 'India Today Gaming': '--itg', 'Sheffield Wire': '--shw', 'Shorthand (MA)': '--uni', 'Mirror': '--mir'};
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const outlet = o => OUTLET[o] || o;
-const when = (d, opt) => new Date((d.length === 7 ? d + '-01' : d) + 'T00:00').toLocaleDateString('en-GB', opt);
-const longDate = d => when(d, d.length === 7 ? {month: 'long', year: 'numeric'} : {day: 'numeric', month: 'long', year: 'numeric'});
 
-/* The stack: page scroll moves through the cards. */
-function stack(top) {
-  if (calm) return;
-  const stage = top.querySelector('.stage'), name = top.querySelector('.name');
-  const cards = [...top.querySelectorAll('.card')], n = cards.length;
-  const size1 = d => 1 / (1 + .09 * d), back = d => Math.log(1 + .09 * d);
-  let H, front, k, step, vh, roof, pos = 0, raf = 0, born = 0;
-  top.classList.add('stacked');
-  cards.forEach((c, i) => c.style.zIndex = n - i);
+/* Coloured light behind the page, taken from whichever picture is in view. */
+const glow = (() => {
+  const box = document.getElementById('glow'), made = new Map();
+  let now = '';
+  return name => {
+    if (!name || name === now || !GLOWS[name]) return;
+    now = name;
+    if (!made.has(name)) {
+      const im = new Image();
+      im.alt = ''; im.src = GLOWS[name];
+      box.append(im); made.set(name, im);
+      im.offsetWidth;
+    }
+    made.forEach((im, k) => im.classList.toggle('on', k === name));
+  };
+})();
+
+function slices(one) {
+  const row = one.querySelector('.row'), refl = one.querySelector('.refl'), cap = one.querySelector('.cap');
+  const S = [...row.querySelectorAll('.s')].map(a => {
+    const m = document.createElement('div'), im = a.firstElementChild.cloneNode();
+    m.className = 'r'; im.loading = 'eager'; m.append(im); refl.append(m);
+    return {a, m, img: a.firstElementChild, im, x: +a.dataset.x, y: +a.dataset.y, r: +a.dataset.r, g: 0, v: 0, at: 0};
+  });
+  let W, H, tall, gap, open = 4, raf = 0, last = 0, px = 0, py = 0, tx = 0, ty = 0, timer = 0, seen = true;
 
   function size() {
-    const narrow = innerWidth <= 820;
-    vh = stage.clientHeight;
-    const fs = narrow ? Math.max(21, innerWidth * .034) : Math.min(32, Math.max(24, innerWidth * .022));
-    const strip = fs * 1.1 + (narrow ? 13 : 16);
-    H = narrow ? Math.min(250, vh * .34) : Math.min(320, vh * .31);
-    front = vh - H - (narrow ? 16 : 32);
-    roof = narrow ? name.offsetHeight + 4 : 88;
-    k = Math.max((front - roof) / back(n - 1), strip / back(1));
-    step = narrow ? 90 : 120;
-    top.style.height = vh + step * (n - 1) + 'px';
-    top.style.setProperty('--h', H + 'px');
-    top.style.setProperty('--fs', fs + 'px');
+    W = row.clientWidth; H = row.clientHeight; tall = W < 660; gap = tall ? 4 : 6;
     ask();
-  }
-  function goal() {
-    const s = Math.min(n - 1, Math.max(0, (scrollY - top.offsetTop) / step));
-    const whole = Math.floor(s), f = s - whole;
-    return whole + f * f * (3 - 2 * f);
   }
   function draw(t) {
     raf = 0;
-    born = born || t;
-    const g = goal();
-    pos += (g - pos) * .2;
-    if (Math.abs(g - pos) < .001) pos = g;
-    let busy = pos !== g;
-    cards.forEach((c, i) => {
-      const d = i - pos;
-      const a = Math.min(1, Math.max(0, (t - born - (n - i) * 35) / 650));
-      if (a < 1) busy = true;
-      const rise = Math.pow(1 - a, 3) * vh;
-      const y = d >= 0 ? front - k * back(d) : front, clear = Math.min(1, (y - roof) / 24 + 1);
-      c.style.visibility = d <= -1 || clear <= 0 ? 'hidden' : '';
-      c.style.opacity = Math.max(0, clear);
-      c.style.transform = d >= 0
-        ? `translate3d(0,${front - k * back(d) + rise}px,0) scale(${size1(d)})`
-        : `perspective(1200px) translate3d(0,${front - d * (H + 90)}px,0) rotateX(${d * 38}deg)`;
-    });
-    if (busy) ask();
-  }
-  const ask = () => { raf = raf || requestAnimationFrame(draw); };
-  addEventListener('scroll', ask, {passive: true});
-  addEventListener('resize', size);
-  cards.forEach((c, i) => c.addEventListener('focus', () => {
-    if (c.matches(':focus-visible')) scrollTo(0, top.offsetTop + i * step);
-  }));
-  top.addEventListener('keydown', e => {
-    if (e.key !== 'Tab') return;
-    const i = cards.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
-    if (cards[i]) cards[i].style.visibility = '';
-  });
-  size();
-  document.fonts.ready.then(size);
-}
-
-/* The chart: one small card per article, piled up by month. */
-function chart(box, all, shrink) {
-  const cv = box.querySelector('canvas'), years = box.querySelector('.years'), read = box.querySelector('.read');
-  const css = getComputedStyle(document.documentElement);
-  const col = Object.fromEntries(ORDER.map(o => [o, css.getPropertyValue(VAR[o]).trim()]));
-  const mi = d => +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1;
-  const first = Math.min(...all.map(x => mi(x.d))), last = Math.max(...all.map(x => mi(x.d)));
-  const months = last - first + 1;
-  const piles = Array.from({length: months}, () => []);
-  all.slice().sort((a, b) => a.d.localeCompare(b.d)).forEach(x => piles[mi(x.d) - first].push({x, on: true, y: 0, ty: 0, tx: 0, px: 0}));
-  const tiles = piles.flat();
-  let W, h, cw, ch, subs, mw, hot = null, raf = 0, ready = false;
-
-  function place() {
-    const tall = Math.max(shrink ? 8 : 1, ...piles.map(p => shrink ? p.filter(t => t.on).length : p.length));
-    const nh = Math.ceil(tall / subs) * ch + 14;
-    if (nh !== h) {
-      const r = Math.min(devicePixelRatio || 1, 2);
-      if (h) tiles.forEach(t => { t.y += nh - h; });
-      h = nh;
-      cv.width = W * r; cv.height = h * r; cv.style.height = h + 'px';
-      cv.getContext('2d').setTransform(r, 0, 0, r, 0, 0);
-    }
-    piles.forEach((p, m) => p.filter(t => t.on).forEach((t, i) => {
-      t.tx = m * mw + (i % subs) * cw;
-      t.ty = h - (Math.floor(i / subs) + 1) * ch;
-    }));
-    tiles.forEach(t => { if (!t.on) t.ty = h + 40; if (!ready || calm) { t.y = t.ty; t.px = t.tx; } });
-    ready = true;
-    ask();
-  }
-  function size() {
-    W = box.clientWidth;
-    mw = W / months;
-    subs = mw < 16 ? 2 : mw < 28 ? 3 : 4;
-    cw = (mw - (mw < 16 ? 2 : 6)) / subs;
-    ch = Math.max(5, Math.min(12, cw * .95));
-    h = 0;
-    years.replaceChildren(...Array.from({length: months}, (_, m) => m)
-      .filter(m => (first + m) % 12 === 0)
-      .map(m => { const s = document.createElement('span'); s.textContent = (first + m) / 12; s.style.left = m * mw + 'px'; return s; }));
-    ready = false;
-    place();
-  }
-  function draw() {
-    raf = 0;
-    const g = cv.getContext('2d');
+    const dt = Math.min(.032, (t - last) / 1000 || .016); last = t;
     let busy = false;
-    g.clearRect(0, 0, W, h);
-    for (const t of tiles) {
-      t.y += (t.ty - t.y) * .16; t.px += (t.tx - t.px) * .16;
-      if (Math.abs(t.ty - t.y) + Math.abs(t.tx - t.px) > .3) busy = true; else { t.y = t.ty; t.px = t.tx; }
-      if (t.y > h || t === hot) continue;
-      g.fillStyle = col[t.x.o];
-      g.fillRect(t.px, t.y, cw - 1, ch - 1);
-    }
-    if (hot && hot.on) {
-      const w = Math.max(26, cw * 2.2), hh = w * .7;
-      const x = Math.min(W - w - 2, Math.max(2, hot.px + cw / 2 - w / 2)), y = Math.min(h - hh - 2, Math.max(2, hot.y + ch / 2 - hh / 2));
-      g.fillStyle = '#fff'; g.fillRect(x - 2, y - 2, w + 4, hh + 4);
-      g.fillStyle = col[hot.x.o]; g.fillRect(x, y, w, hh);
-    }
+    S.forEach((s, i) => {
+      const to = i === open ? 1 : 0;
+      if (calm) { s.g = to; return; }
+      s.v += ((to - s.g) * 95 - s.v * 19) * dt;
+      s.g += s.v * dt;
+      if (Math.abs(to - s.g) + Math.abs(s.v) > .002) busy = true; else { s.g = to; s.v = 0; }
+    });
+    px += (tx - px) * .08; py += (ty - py) * .08;
+    if (Math.abs(tx - px) + Math.abs(ty - py) > .002) busy = true;
+    const L = tall ? H : W, C = tall ? W : H, n = S.length, room = L - gap * (n - 1);
+    const big = tall ? Math.min(room * .5, C * .8) : Math.min(room * .62, C * 1.45);
+    const sum = S.reduce((q, s) => q + Math.max(0, s.g), 0);
+    const thin = (room - big * Math.min(1, sum)) / (n - Math.min(1, sum));
+    const hold = (v, lo) => Math.min(0, Math.max(lo, v));
+    let at = 0;
+    S.forEach(s => {
+      const len = thin + (big - thin) * Math.max(0, s.g) / Math.max(1, sum);
+      const w = tall ? C : len, h = tall ? len : C;
+      const iw = Math.max(tall ? C : big, (tall ? big : C) * s.r) * 1.05, ih = iw / s.r;
+      const X = hold(w / 2 - iw * s.x - px * iw * .02, w - iw), Y = hold(h / 2 - ih * s.y - py * ih * .02, h - ih);
+      const move = tall ? `translate3d(0,${at}px,0)` : `translate3d(${at}px,0,0)`;
+      if (s.iw !== iw) {
+        s.iw = iw;
+        for (const im of [s.img, s.im]) { im.style.width = iw + 'px'; im.style.height = ih + 'px'; }
+      }
+      s.a.style.width = w + 'px'; s.a.style.height = h + 'px'; s.a.style.transform = move;
+      s.img.style.transform = `translate3d(${X}px,${Y}px,0)`;
+      if (!tall) {
+        s.m.style.width = w + 'px'; s.m.style.height = h + 'px';
+        s.m.style.transform = move + ' scaleY(-1)';
+        s.im.style.transform = `translate3d(${X}px,${Y}px,0)`;
+      }
+      s.at = at;
+      at += len + gap;
+    });
+    cap.style.transform = `translateX(${tall ? 0 : Math.max(0, Math.min(S[open].at, W - cap.offsetWidth))}px)`;
     if (busy) ask();
   }
   const ask = () => { raf = raf || requestAnimationFrame(draw); };
-  function show(t) {
-    hot = t;
-    read.hidden = !t;
-    if (t) {
-      read.href = t.x.u;
-      read.dataset.o = t.x.o;
-      read.querySelector('span').textContent = outlet(t.x.o) + ', ' + longDate(t.x.d);
-      read.querySelector('b').textContent = t.x.h;
-    }
-    ask();
+  function say() {
+    const a = S[open].a;
+    cap.href = a.href;
+    cap.firstElementChild.textContent = a.getAttribute('aria-label');
+    cap.lastElementChild.textContent = a.dataset.m;
+    if (seen) glow(a.dataset.g);
   }
-  /* Nearest card under the pointer; above a pile picks its top card. */
-  function at(e) {
-    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    let best = null, bd = 1e9;
-    for (const t of tiles) {
-      if (!t.on) continue;
-      const d = Math.abs(t.tx + cw / 2 - x) * 3 + Math.abs(t.ty + ch / 2 - y);
-      if (d < bd) { bd = d; best = t; }
-    }
-    return best;
-  }
-  cv.addEventListener('pointermove', e => show(at(e)));
-  cv.addEventListener('pointerdown', e => show(at(e)));
-  let kind = 'mouse';
-  cv.addEventListener('pointerup', e => { kind = e.pointerType; });
-  cv.addEventListener('click', () => { if (kind === 'mouse' && hot) open(hot.x.u, '_blank', 'noopener'); });
-  const latest = () => tiles.filter(t => t.on).pop() || null;
-  new ResizeObserver(() => { if (box.clientWidth !== W) size(); }).observe(box);
-  size();
-  show(latest());
-  return test => { tiles.forEach(t => { t.on = test(t.x); }); place(); show(latest()); };
+  function go(i) { if (i !== open) { open = i; say(); ask(); } }
+  const stop = () => { clearInterval(timer); timer = 0; };
+  S.forEach((s, i) => {
+    s.a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { stop(); go(i); } });
+    s.a.addEventListener('focus', () => { if (s.a.matches(':focus-visible')) { stop(); go(i); } });
+    s.a.addEventListener('click', e => { stop(); if (i !== open) { e.preventDefault(); go(i); } });
+  });
+  row.addEventListener('pointermove', e => {
+    if (calm || e.pointerType !== 'mouse') return;
+    const r = row.getBoundingClientRect();
+    tx = (e.clientX - r.left) / W * 2 - 1; ty = (e.clientY - r.top) / H * 2 - 1; ask();
+  });
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) glow(S[open].a.dataset.g); }, {rootMargin: '-45% 0px -45% 0px'});
+  io.observe(one);
+  addEventListener('resize', size);
+  if (!calm) timer = setInterval(() => { if (seen && !document.hidden) go((open + 1) % S.length); }, 3800);
+  say(); size();
+  document.fonts.ready.then(ask);
 }
 
-/* A row of filter buttons. */
-function keys(el, values, label, pick, isOutlet) {
-  const make = (v, text) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = text;
-    if (v && isOutlet) b.dataset.o = v;
-    b.setAttribute('aria-pressed', String(!v));
-    b.onclick = () => { [...el.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); pick(v); };
-    return b;
+/* Pictures drift inside their frames as the page scrolls, and light the page. */
+function drift(pics) {
+  const live = new Set();
+  let raf = 0;
+  const draw = () => {
+    raf = 0;
+    let best = null, near = innerHeight * .5;
+    live.forEach(f => {
+      const r = f.getBoundingClientRect(), mid = r.top + r.height / 2 - innerHeight / 2;
+      const off = Math.max(0, r.top - innerHeight / 2, innerHeight / 2 - r.bottom);
+      if (!calm && !('lit' in f.dataset)) f.firstElementChild.style.transform = `translate3d(0,${-mid / innerHeight * r.height * .075}px,0)`;
+      if (off < near) { near = off; best = f; }
+    });
+    if (best) glow(best.dataset.g);
   };
-  el.replaceChildren(make('', 'All'), ...values.map(v => make(v, label(v))));
+  const ask = () => { raf = raf || requestAnimationFrame(draw); };
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? live.add(e.target) : live.delete(e.target)); ask(); }, {rootMargin: '15% 0px'});
+  pics.forEach(p => io.observe(p));
+  addEventListener('scroll', ask, {passive: true});
+}
+
+/* Picture beside the list of article types. */
+function types() {
+  const shown = [...document.querySelectorAll('.show img')], links = [...document.querySelectorAll('.cats a')];
+  let cur, at = 0, held = false, near = false;
+  const show = i => {
+    if (cur === shown[i]) return;
+    shown.forEach(im => im.classList.remove('was', 'on'));
+    if (cur) cur.classList.add('was');
+    cur = shown[at = i];
+    cur.style.zIndex = 1; shown.forEach(im => { if (im !== cur) im.style.zIndex = 0; });
+    cur.offsetWidth; cur.classList.add('on');
+  };
+  show(0);
+  links.forEach((a, i) => { a.addEventListener('pointerenter', () => { held = true; show(i); }); a.addEventListener('focus', () => { held = true; show(i); }); });
+  document.querySelector('.cats').addEventListener('pointerleave', () => { held = false; });
+  new IntersectionObserver(e => { near = e[0].isIntersecting; }).observe(document.querySelector('.show'));
+  if (!calm) setInterval(() => { if (near && !held && !document.hidden) show((at + 1) % shown.length); }, 2600);
 }
