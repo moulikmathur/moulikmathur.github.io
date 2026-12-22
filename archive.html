@@ -42,36 +42,94 @@
   const when = (d, opt) => new Date((d.length === 7 ? d + '-01' : d) + 'T00:00').toLocaleDateString('en-GB', opt);
   const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
   const flat = t => t.toLowerCase().replace(/[’‘]/g, "'");
-  const wide = matchMedia('(min-width:701px)').matches;
+  const KIND = {'On-ground': 'On-ground coverage'}, LEAD = 16;
+  let spy, held = false;
+  /* A story's picture, or the outlet's logo where the story has none. */
+  function pic(x, big) {
+    const box = el('div');
+    if (x.i) {
+      const im = el('img');
+      im.loading = 'lazy'; im.alt = '';
+      im.src = big && x.b ? 'tiles/' + x.i + '.webp' : 'thumbs/' + x.i + '.webp';
+      box.append(im);
+    } else {
+      const b = [...document.querySelectorAll('#outlets button')].find(b => OUT[b.dataset.k] === x.o);
+      box.className = 'blank';
+      if (b) { const im = b.firstElementChild.cloneNode(); im.alt = ''; box.append(im); }
+    }
+    return box;
+  }
+  function story(x, big, plain) {
+    const a = el('a'), day = x.d.length > 7;
+    a.className = big ? 'tile' : 'row'; a.href = x.u; a.target = '_blank'; a.rel = 'noopener';
+    const date = big ? when(x.d, {day: day ? 'numeric' : undefined, month: 'short', year: 'numeric'}) : day ? when(x.d, {day: 'numeric', month: 'short'}) : '';
+    const text = el('span');
+    text.append(el(big ? 'h3' : 'b', x.h), el(big ? 'p' : 'i', [s.o ? KIND[x.t[0]] || x.t[0] : outlet(x.o), date].filter(Boolean).join(', ')));
+    if (plain) { a.classList.add('plain'); a.append(text); } else a.append(pic(x, big), text);
+    return a;
+  }
+  function month([m, xs]) {
+    const sec = el('section'), ul = el('div'), most = s.q ? 40 : 8, plain = !xs.some(x => x.i);
+    sec.className = 'month'; sec.dataset.m = m; ul.className = 'rows';
+    ul.append(...xs.slice(0, most).map(x => story(x, false, plain)));
+    sec.append(el('h2', when(m, {month: 'long', year: 'numeric'})), ul);
+    if (xs.length > most) {
+      const more = el('button', 'Show the rest of ' + when(m, {month: 'long'}));
+      more.type = 'button'; more.className = 'all';
+      more.onclick = () => { const rest = xs.slice(most).map(x => story(x, false, plain)); ul.append(...rest); more.remove(); rest[0].focus({preventScroll: true}); };
+      sec.append(more);
+    }
+    return sec;
+  }
+  /* Years and months beside the list: jump to one, and see where you are. */
+  function calendar(secs) {
+    const nav = el('nav'), years = new Map(), btn = new Map();
+    nav.className = 'when'; nav.setAttribute('aria-label', 'Jump to a month');
+    const mark = m => {
+      btn.forEach((b, k) => k === m ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+      const b = btn.get(m);
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2});
+    };
+    secs.forEach(sec => {
+      const m = sec.dataset.m, y = m.slice(0, 4);
+      if (!years.has(y)) { const d = el('div'); d.append(el('b', y)); years.set(y, d); nav.append(d); }
+      const b = el('button', when(m, {month: 'short'}));
+      b.type = 'button'; b.setAttribute('aria-label', when(m, {month: 'long', year: 'numeric'}));
+      b.onclick = () => { held = true; mark(m); sec.scrollIntoView({behavior: calm ? 'auto' : 'smooth'}); };
+      btn.set(m, b); years.get(y).append(b);
+    });
+    spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !held) mark(e.target.dataset.m); }), {rootMargin: '-30% 0px -69% 0px'});
+    secs.forEach(x => spy.observe(x));
+    btn.values().next().value.setAttribute('aria-current', 'true');
+    return nav;
+  }
+  ['wheel', 'touchmove', 'keydown'].forEach(e => addEventListener(e, () => { held = false; }, {passive: true}));
   function render() {
     const words = flat(s.q).split(/\s+/).filter(Boolean), months = new Map();
     const rows = ARTICLES.filter(x => (!s.o || x.o === s.o) && (!s.t || x.t.includes(s.t)) && words.every(w => flat(x.h + ' ' + outlet(x.o) + ' ' + x.t.join(' ')).includes(w)));
     $('count').textContent = rows.length ? rows.length.toLocaleString('en-GB') + (rows.length === 1 ? ' article' : ' articles') : 'No articles match.';
-    rows.forEach(x => { const m = x.d.slice(0, 7); months.has(m) || months.set(m, []); months.get(m).push(x); });
-    $('list').replaceChildren(...[...months].map(([m, xs]) => {
-      const sec = el('section'), ul = el('ul');
-      sec.className = 'month';
-      sec.style.containIntrinsicSize = 'auto ' + (110 + xs.reduce((h, x) => h + (x.i ? (wide ? 101 : 96) : 57), 0)) + 'px';
-      ul.append(...xs.map(x => {
-        const li = el('li'), a = el('a'), box = el('div');
-        a.href = x.u; a.target = '_blank'; a.rel = 'noopener';
-        if (x.i) { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = 'thumbs/' + x.i + '.webp'; box.append(im); } else a.className = 'bare';
-        a.append(box, el('b', x.h), el('i', outlet(x.o)), el('i', x.d.length === 7 ? '' : when(x.d, {day: 'numeric', month: 'short'})));
-        li.append(a);
-        return li;
-      }));
-      sec.append(el('h2', when(m, {month: 'long', year: 'numeric'})), ul);
-      return sec;
-    }));
+    const lead = s.q ? [] : rows.slice(0, LEAD);
+    rows.slice(lead.length).forEach(x => { const m = x.d.slice(0, 7); months.has(m) || months.set(m, []); months.get(m).push(x); });
+    const out = [], secs = [...months].map(month);
+    if (spy) spy.disconnect();
+    if (lead.length) { const g = el('div'); g.className = 'tiles lead'; g.append(...lead.map(x => story(x, true))); out.push(g); }
+    if (secs.length) {
+      const by = el('div'), col = el('div');
+      by.className = 'by'; col.append(...secs);
+      if (secs.length > 1) by.append(calendar(secs)); else by.classList.add('one');
+      by.append(col); out.push(by);
+    }
+    $('list').replaceChildren(...out);
     glow(LIGHT[s.o]);
     const kind = (Object.values(TYPE).find(v => v[0] === s.t) || [])[1], from = s.o && outlet(s.o);
     $('title').textContent = from && kind ? from + ': ' + kind : from || kind || 'All articles';
     document.title = $('title').textContent + ', Moulik Mathur';
-    $('count').classList.toggle('quiet', !s.q);
+    $('count').classList.toggle('quiet', !s.q && !!rows.length);
     $('clear').hidden = !(s.o || s.t || s.q);
     document.querySelectorAll('#outlets button').forEach(b => b.setAttribute('aria-pressed', String(OUT[b.dataset.k] === s.o)));
     aim(document.querySelector('#outlets [aria-pressed=true]'));
     $('outlets').classList.toggle('some', !!s.o);
+    document.querySelectorAll('#types button').forEach(b => { b.hidden = !!b.dataset.k && s.t !== TYPE[b.dataset.k][0] && !ARTICLES.some(x => (!s.o || x.o === s.o) && x.t.includes(TYPE[b.dataset.k][0])); });
     document.querySelectorAll('#types button').forEach(b => b.setAttribute('aria-pressed', String((TYPE[b.dataset.k] || ['']) [0] === s.t)));
     const u = new URLSearchParams(), key = (m, v) => Object.keys(m).find(k => (Array.isArray(m[k]) ? m[k][0] : m[k]) === v);
     if (s.o) u.set('outlet', key(OUT, s.o));
@@ -93,6 +151,8 @@
   let wait;
   $('q').addEventListener('input', e => { s.q = e.target.value; clearTimeout(wait); wait = setTimeout(render, 90); });
   const from = new URLSearchParams(location.search);
+  const bar = document.querySelector('.bar'), tall = () => document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px');
+  tall(); addEventListener('resize', tall);
   s.o = OUT[from.get('outlet')] || '';
   s.t = (TYPE[from.get('type')] || [''])[0];
   s.q = $('q').value;
