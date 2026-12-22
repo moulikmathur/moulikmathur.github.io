@@ -18,10 +18,11 @@
 <header class="bar"><a class="me" href="index.html">Moulik Mathur</a><nav aria-label="Site"><a href="index.html#video">Video</a><a href="index.html#contact">Contact</a></nav></header>
 <main>
   <div class="arch">
+    <h1 id="title">All articles</h1>
     <input class="find" id="q" type="search" placeholder="Search articles" aria-label="Search articles" autocomplete="off">
     <div class="logos pick" id="outlets" role="group" aria-label="Filter by outlet"><button type="button" data-k="big-issue"><img src="logos/bigissue.svg" alt="Big Issue" style="--h:2.05"></button><button type="button" data-k="ign"><img src="logos/ign.svg" alt="IGN India" style="--h:2.1"></button><button type="button" data-k="destructoid"><img src="logos/destructoid.png" alt="Destructoid" style="--h:0.72"></button><button type="button" data-k="itg"><img src="logos/itg.png" alt="India Today Gaming" style="--h:2.15"></button><button type="button" data-k="sheffield-wire"><img src="logos/sheffieldwire.png" alt="Sheffield Wire" style="--h:1.05"></button><button type="button" data-k="htg"><img src="logos/htg.svg" alt="How-To Geek" style="--h:1.25"></button><button type="button" data-k="mirror"><img src="logos/mirror.svg" alt="The Mirror" style="--h:1.4"></button></div>
     <div class="keys" id="types" role="group" aria-label="Filter by type"></div>
-    <p class="count"><span id="count" aria-live="polite"></span> <button id="clear" type="button" hidden>Clear</button></p>
+    <p class="count"><span id="count" aria-live="polite"></span> <button id="clear" type="button" hidden>Show all articles</button></p>
   </div>
   <div id="list"></div>
 </main>
@@ -63,6 +64,10 @@
       return sec;
     }));
     glow(LIGHT[s.o]);
+    const kind = (Object.values(TYPE).find(v => v[0] === s.t) || [])[1], from = s.o && outlet(s.o);
+    $('title').textContent = from && kind ? from + ': ' + kind : from || kind || 'All articles';
+    document.title = $('title').textContent + ', Moulik Mathur';
+    $('count').classList.toggle('quiet', !s.q);
     $('clear').hidden = !(s.o || s.t || s.q);
     document.querySelectorAll('#outlets button').forEach(b => b.setAttribute('aria-pressed', String(OUT[b.dataset.k] === s.o)));
     aim(document.querySelector('#outlets [aria-pressed=true]'));
