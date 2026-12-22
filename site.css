@@ -94,10 +94,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .vid img,.vid iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 .vid img{transition:transform .5s cubic-bezier(.2,.8,.3,1)}
 .vid:hover img{transform:scale(1.03)}
+.vids .tall img{inset:auto;left:50%;top:50%;width:322%;max-width:none;height:auto;transform:translate(-50%,-50%)}
+.vids .tall .vid:hover img{transform:translate(-50%,-50%) scale(1.03)}
 .vid svg{position:absolute;left:1rem;bottom:1rem;width:3.25rem;height:3.25rem}
 .vids h3{font-weight:600;font-size:1.25rem;line-height:1.2;letter-spacing:-.015em;margin-top:.9rem}
 .vids p{color:#C6BFCB;margin-top:.2rem}
-@media (min-width:821px){.vids li.tall .vid{aspect-ratio:auto;height:calc(100% - 4.4rem)}}
+@media (min-width:821px){.vids li.tall .vid{aspect-ratio:auto;height:calc(100% - 4.15rem)}}
 @media (max-width:820px){.vids li,.vids li:nth-child(1),.vids li:nth-child(n+3){grid-column:1/-1}.vids li.tall{grid-column:1/9}.vids .tall .vid{aspect-ratio:9/16}}
 
 /* Work */
