@@ -20,7 +20,7 @@
   <div class="arch">
     <h1 id="title">All articles</h1>
     <input class="find" id="q" type="search" placeholder="Search articles" aria-label="Search articles" autocomplete="off">
-    <div class="logos pick" id="outlets" role="group" aria-label="Filter by outlet"><button type="button" data-k="big-issue"><img src="logos/bigissue.svg" alt="Big Issue" style="--h:2.05"></button><button type="button" data-k="ign"><img src="logos/ign.svg" alt="IGN India" style="--h:2.1"></button><button type="button" data-k="destructoid"><img src="logos/destructoid.png" alt="Destructoid" style="--h:0.72"></button><button type="button" data-k="itg"><img src="logos/itg.png" alt="India Today Gaming" style="--h:2.15"></button><button type="button" data-k="sheffield-wire"><img src="logos/sheffieldwire.png" alt="Sheffield Wire" style="--h:1.05"></button><button type="button" data-k="htg"><img src="logos/htg.svg" alt="How-To Geek" style="--h:1.25"></button><button type="button" data-k="mirror"><img src="logos/mirror.svg" alt="The Mirror" style="--h:1.4"></button></div>
+    <div class="logos pick" id="outlets" role="group" aria-label="Filter by outlet"><button type="button" data-k="htg"><img src="logos/htg.svg" alt="How-To Geek" style="--h:1.25"></button><button type="button" data-k="ign"><img src="logos/ign.svg" alt="IGN India" style="--h:2.1"></button><button type="button" data-k="destructoid"><img src="logos/destructoid.svg" alt="Destructoid" style="--h:0.72"></button><button type="button" data-k="itg"><img src="logos/itg.png" alt="India Today Gaming" style="--h:2.15"></button><button type="button" data-k="big-issue"><img src="logos/bigissue.svg" alt="Big Issue" style="--h:2.05"></button><button type="button" data-k="mirror"><img src="logos/mirror.svg" alt="The Mirror" style="--h:1.4"></button><button type="button" data-k="sheffield-wire"><img src="logos/sheffieldwire.png" alt="Sheffield Wire" style="--h:1.05"></button></div>
     <div class="keys" id="types" role="group" aria-label="Filter by type"></div>
     <p class="count"><span id="count" aria-live="polite"></span> <button id="clear" type="button" hidden>Show all articles</button></p>
   </div>
@@ -36,9 +36,9 @@
 <script>
 {
   const NAME = {'Shorthand (MA)': 'University of Sheffield', 'Mirror': 'The Mirror'};
-  const LIGHT = {"": "hellblade", "Big Issue": "o-bi", "IGN India": "o-ign", "Destructoid": "o-dt", "India Today Gaming": "nfs", "Sheffield Wire": "o-sw", "How-To Geek": "o-htg", "The Mirror": "o-mi"};
+  const LIGHT = {"": "hellblade", "How-To Geek": "o-htg", "IGN India": "o-ign", "Destructoid": "o-dt", "India Today Gaming": "nfs", "Big Issue": "o-bi", "The Mirror": "o-mi", "Sheffield Wire": "o-sw"};
   const outlet = o => NAME[o] || o, $ = id => document.getElementById(id), s = {q: '', o: '', t: ''};
-  const OUT = {"big-issue": "Big Issue", "ign": "IGN India", "destructoid": "Destructoid", "itg": "India Today Gaming", "sheffield-wire": "Sheffield Wire", "htg": "How-To Geek", "mirror": "The Mirror"}, TYPE = {"guides": ["Guide", "How-to guides"], "reviews": ["Review", "Reviews"], "interviews": ["Interview", "Interviews"], "exclusives": ["Exclusive", "Exclusives"], "on-ground": ["On-ground", "On-ground coverage"], "features": ["Feature", "Features"], "news": ["News", "News"]};
+  const OUT = {"htg": "How-To Geek", "ign": "IGN India", "destructoid": "Destructoid", "itg": "India Today Gaming", "big-issue": "Big Issue", "mirror": "The Mirror", "sheffield-wire": "Sheffield Wire"}, TYPE = {"guides": ["Guide", "How-to guides"], "reviews": ["Review", "Reviews"], "interviews": ["Interview", "Interviews"], "exclusives": ["Exclusive", "Exclusives"], "on-ground": ["On-ground", "On-ground coverage"], "features": ["Feature", "Features"], "news": ["News", "News"]};
   const when = (d, opt) => new Date((d.length === 7 ? d + '-01' : d) + 'T00:00').toLocaleDateString('en-GB', opt);
   const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
   const flat = t => t.toLowerCase().replace(/[’‘]/g, "'");

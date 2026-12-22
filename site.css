@@ -148,7 +148,9 @@ h1,h2,h3,b{font-weight:500}
 @media(max-width:700px){.bar{padding-top:.4rem;padding-bottom:.4rem}.bar h1,.bar .me{white-space:nowrap}.bar nav{gap:.8rem;font-size:.9375rem}}
 
 /* Opening logos */
-.open{min-height:calc(82vh - 4rem);min-height:calc(82svh - 4rem);padding-block:2rem}
+.intro{display:flex;flex-direction:column;min-height:calc(86vh - 4rem);min-height:calc(86svh - 4rem);padding-top:clamp(2.25rem,6vh,4rem)}
+.intro h2{text-align:center;font-size:clamp(2.25rem,4.4vw,4rem);line-height:1.05;letter-spacing:-.04em;padding:0 var(--gut)}
+.open{flex:1;padding-block:2rem}
 .open a{opacity:.5;transition:opacity .5s}
 .open a.on,.open a:hover{opacity:1}
 .open img{height:calc(var(--h)*clamp(1.5rem,2.75vw,3.3rem))}
