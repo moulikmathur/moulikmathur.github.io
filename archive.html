@@ -3,26 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Articles by Moulik Mathur</title>
-<meta name="description" content="Every article by Moulik Mathur for Big Issue, IGN India, Destructoid, India Today Gaming, Sheffield Wire and more, searchable by headline.">
+<title>Articles, Moulik Mathur</title>
+<meta name="description" content="Articles by Moulik Mathur for Big Issue, IGN India, Destructoid, India Today Gaming, Sheffield Wire and more, searchable by headline.">
 <meta name="theme-color" content="#0B0B0D">
-<meta property="og:title" content="Articles by Moulik Mathur">
-<meta property="og:description" content="Every article by Moulik Mathur for Big Issue, IGN India, Destructoid, India Today Gaming, Sheffield Wire and more, searchable by headline.">
-<meta property="og:image" content="https://moulikmathur.github.io/moulik.jpg">
+<meta property="og:title" content="Articles, Moulik Mathur">
+<meta property="og:description" content="Articles by Moulik Mathur for Big Issue, IGN India, Destructoid, India Today Gaming, Sheffield Wire and more, searchable by headline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://moulikmathur.github.io/archive.html">
+<meta property="og:image" content="https://moulikmathur.github.io/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0B0D'/%3E%3Cpath d='M5 6h3v20H5zM10 6h12v20H10zM24 6h3v20h-3z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="list">
 <div id="glow" aria-hidden="true"></div>
-<header class="bar"><a class="me" href="index.html">Moulik Mathur</a><nav aria-label="Site"><a href="index.html#video">Video</a><a href="index.html#contact">Contact</a></nav></header>
+<header class="bar"><a class="me" href="index.html">Moulik Mathur</a><nav aria-label="Site"><a href="archive.html">Articles</a><a href="index.html#video">Video</a><a href="index.html#contact">Contact</a><a href="Moulik_Mathur_CV.pdf">CV</a></nav></header>
 <main>
   <div class="arch">
-    <h1 id="title">All articles</h1>
+    <h1 id="title">Articles</h1>
     <input class="find" id="q" type="search" placeholder="Search articles" aria-label="Search articles" autocomplete="off">
     <div class="logos pick" id="outlets" role="group" aria-label="Filter by outlet"><button type="button" data-k="htg"><img src="logos/htg.svg" alt="How-To Geek" style="--h:1.25"></button><button type="button" data-k="ign"><img src="logos/ign.svg" alt="IGN India" style="--h:2.1"></button><button type="button" data-k="destructoid"><img src="logos/destructoid.svg" alt="Destructoid" style="--h:0.72"></button><button type="button" data-k="itg"><img src="logos/itg.png" alt="India Today Gaming" style="--h:2.15"></button><button type="button" data-k="big-issue"><img src="logos/bigissue.svg" alt="Big Issue" style="--h:2.05"></button><button type="button" data-k="mirror"><img src="logos/mirror.svg" alt="The Mirror" style="--h:1.4"></button><button type="button" data-k="sheffield-wire"><img src="logos/sheffieldwire.png" alt="Sheffield Wire" style="--h:1.05"></button></div>
     <div class="keys" id="types" role="group" aria-label="Filter by type"></div>
-    <p class="count"><span id="count" aria-live="polite"></span> <button id="clear" type="button" hidden>Show all articles</button></p>
+    <p class="count"><span id="count" aria-live="polite"></span> <button id="clear" type="button" hidden>Clear filters</button></p>
   </div>
   <div id="list"></div>
 </main>
@@ -38,10 +43,13 @@
   const NAME = {'Shorthand (MA)': 'University of Sheffield', 'Mirror': 'The Mirror'};
   const LIGHT = {"": "hellblade", "How-To Geek": "o-htg", "IGN India": "o-ign", "Destructoid": "o-dt", "India Today Gaming": "nfs", "Big Issue": "o-bi", "The Mirror": "o-mi", "Sheffield Wire": "o-sw"};
   const outlet = o => NAME[o] || o, $ = id => document.getElementById(id), s = {q: '', o: '', t: ''};
-  const OUT = {"htg": "How-To Geek", "ign": "IGN India", "destructoid": "Destructoid", "itg": "India Today Gaming", "big-issue": "Big Issue", "mirror": "The Mirror", "sheffield-wire": "Sheffield Wire"}, TYPE = {"guides": ["Guide", "How-to guides"], "reviews": ["Review", "Reviews"], "interviews": ["Interview", "Interviews"], "exclusives": ["Exclusive", "Exclusives"], "on-ground": ["On-ground", "On-ground coverage"], "features": ["Feature", "Features"], "news": ["News", "News"]};
+  const OUT = {"htg": "How-To Geek", "ign": "IGN India", "destructoid": "Destructoid", "itg": "India Today Gaming", "big-issue": "Big Issue", "mirror": "The Mirror", "sheffield-wire": "Sheffield Wire"}, TYPE = {"guides": ["Guide", "Guides"], "reviews": ["Review", "Reviews"], "interviews": ["Interview", "Interviews"], "exclusives": ["Exclusive", "Exclusives"], "on-ground": ["On-ground", "On-ground coverage"], "features": ["Feature", "Features"], "news": ["News", "News"]};
   const when = (d, opt) => new Date((d.length === 7 ? d + '-01' : d) + 'T00:00').toLocaleDateString('en-GB', opt);
   const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
-  const flat = t => t.toLowerCase().replace(/[’‘]/g, "'");
+  /* Plain words with spaces between, so a search can match from the start of each one. */
+  const flat = t => ' ' + t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’‘']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const plural = Object.fromEntries(Object.values(TYPE));
+  const text = x => x.f || (x.f = flat([x.h, outlet(x.o), ...x.t.map(t => t + ' ' + plural[t])].join(' ')));
   const KIND = {'On-ground': 'On-ground coverage'}, LEAD = 16;
   let spy, held = false;
   /* A story's picture, or the outlet's logo where the story has none. */
@@ -63,9 +71,9 @@
     const a = el('a'), day = x.d.length > 7;
     a.className = big ? 'tile' : 'row'; a.href = x.u; a.target = '_blank'; a.rel = 'noopener';
     const date = big ? when(x.d, {day: day ? 'numeric' : undefined, month: 'short', year: 'numeric'}) : day ? when(x.d, {day: 'numeric', month: 'short'}) : '';
-    const text = el('span');
-    text.append(el(big ? 'h3' : 'b', x.h), el(big ? 'p' : 'i', [s.o ? KIND[x.t[0]] || x.t[0] : outlet(x.o), date].filter(Boolean).join(', ')));
-    if (plain) { a.classList.add('plain'); a.append(text); } else a.append(pic(x, big), text);
+    const copy = el('span');
+    copy.append(el(big ? 'h3' : 'b', x.h), el(big ? 'p' : 'i', [s.o ? KIND[x.t[0]] || x.t[0] : outlet(x.o), x.w && 'with ' + x.w, date].filter(Boolean).join(', ')));
+    if (plain) { a.classList.add('plain'); a.append(copy); } else a.append(pic(x, big), copy);
     return a;
   }
   /* Notes that only apply when certain stories are on the page. */
@@ -110,8 +118,8 @@
   }
   ['wheel', 'touchmove', 'keydown'].forEach(e => addEventListener(e, () => { held = false; }, {passive: true}));
   function render() {
-    const words = flat(s.q).split(/\s+/).filter(Boolean), months = new Map();
-    const rows = ARTICLES.filter(x => (!s.o || x.o === s.o) && (!s.t || x.t.includes(s.t)) && words.every(w => flat(x.h + ' ' + outlet(x.o) + ' ' + x.t.join(' ')).includes(w)));
+    const words = s.q.split(/\s+/).map(flat).filter(w => w.trim()), months = new Map();
+    const rows = ARTICLES.filter(x => (!s.o || x.o === s.o) && (!s.t || x.t.includes(s.t)) && words.every(w => text(x).includes(w)));
     $('count').textContent = rows.length ? rows.length.toLocaleString('en-GB') + (rows.length === 1 ? ' article' : ' articles') : 'No articles match.';
     const lead = s.q ? [] : rows.slice(0, LEAD);
     rows.slice(lead.length).forEach(x => { const m = x.d.slice(0, 7); months.has(m) || months.set(m, []); months.get(m).push(x); });
@@ -128,7 +136,7 @@
     notes();
     glow(LIGHT[s.o]);
     const kind = (Object.values(TYPE).find(v => v[0] === s.t) || [])[1], from = s.o && outlet(s.o);
-    $('title').textContent = from && kind ? from + ': ' + kind : from || kind || 'All articles';
+    $('title').textContent = from && kind ? from + ': ' + kind : from || kind || 'Articles';
     document.title = $('title').textContent + ', Moulik Mathur';
     $('count').classList.toggle('quiet', !s.q && !!rows.length);
     $('clear').hidden = !(s.o || s.t || s.q);
